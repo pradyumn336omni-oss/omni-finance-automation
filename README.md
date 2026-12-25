@@ -134,3 +134,9 @@ python -m uvicorn api_bridge:app --host 127.0.0.1 --port 8000
 - **Structured CSV Input Only:** Neither engine performs raw PDF/OCR extraction yet; upstream exports must be structured CSV files.
 - **Audit Scope Separation:** `OMNI_Audit` deliberately scopes to **monetary arithmetic and currency integrity** (explicitly documented in `Audit Summary`). Non-monetary ERP workflow fields (e.g., vendor master spelling, PO validation, payment status enums) are outside its scope.
 - **Roadmap:** Next milestone is adding a `/recon` endpoint to `api_bridge.py` and wiring `OMNI_Recon` into a dedicated `n8n` weekly dispute alert workflow.
+
+---
+
+## Copyright and Usage
+
+© 2026 Pradyumn Shukla. All Rights Reserved. This repository is published strictly for portfolio demonstration and hiring evaluation; unauthorized copying, redistribution, or commercial use is not permitted.
