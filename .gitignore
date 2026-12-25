@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.tmp
+.omni-*
+messy_invoices_50k.csv
+messy_invoices_50k*.xlsx
+audit_engine_benchmark_50k.xlsx
+audit_50k_v63.xlsx
+audit_v63_check.xlsx
+generated_10k/
+incoming/
+outputs/*.xlsx
+!omni_recon/sample_output/recon_seed42.xlsx
+*_BACKUP/
+.env
+Thumbs.db

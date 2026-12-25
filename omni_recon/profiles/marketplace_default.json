@@ -1,0 +1,49 @@
+{
+  "channel_name": "Marketplace_Default",
+  "description": "Indian marketplace / quick-commerce profile (Amazon, Flipkart, Blinkit, Zepto)",
+  "file_a_columns": {
+    "order_id": "order_id",
+    "order_date": "order_date",
+    "delivery_date": "delivery_date",
+    "channel": "channel",
+    "order_status": "order_status",
+    "gross_amount": "gross_amount",
+    "expected_deductions": "expected_deductions",
+    "expected_net": "expected_net",
+    "declared_weight_g": "declared_weight_g"
+  },
+  "file_b_columns": {
+    "order_id": "order_id",
+    "settlement_date": "settlement_date",
+    "batch_reference": "batch_reference",
+    "txn_type": "txn_type",
+    "settled_amount": "settled_amount",
+    "commission_fee": "commission_fee",
+    "shipping_fee": "shipping_fee",
+    "tds_amount": "tds_amount",
+    "gst_tcs_amount": "gst_tcs_amount",
+    "penalty_other": "penalty_other",
+    "billed_weight_g": "billed_weight_g"
+  },
+  "txn_type_vocabulary": [
+    "SETTLED",
+    "RTO",
+    "RETURN_REFUND",
+    "CREDIT_NOTE",
+    "PENALTY",
+    "AD_SPEND",
+    "WEIGHT_ADJ"
+  ],
+  "dispute_window_days": {
+    "UNPAID_DELIVERED": 7,
+    "WEIGHT_OVERCHARGE": 7,
+    "SHORT_PAID": 7
+  },
+  "weight_tolerance_g": 50,
+  "tds_section": "393(1)_earlier_194O",
+  "tds_rate": "0.001",
+  "gst_tcs_section": "CGST_52_GSTR8",
+  "gst_tcs_rate": "0.005",
+  "rate_source": "Verified Dec 2026: 0.1% TDS u/s 393(1) (194-O eff. 1-Oct-2024) + 0.5% GST TCS u/s 52 CGST (eff. 10-Jul-2024). Validate against live channel CSV.",
+  "default_tolerance": "0.00"
+}

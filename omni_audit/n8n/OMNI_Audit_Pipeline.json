@@ -1,0 +1,299 @@
+{
+  "name": "OMNI_Audit_Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d167a604-b7a7-4716-b0d6-983340748332",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/audit",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Bridge-Token",
+              "value": "YOUR_BRIDGE_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"csv_path\": \"messy_invoices_50k.csv\",\n  \"tolerance\": \"0.01\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        0
+      ],
+      "id": "961b593d-08fa-46e4-8167-f00a23b4121e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0a33f885-58aa-4cb3-9917-6db4b5a5934a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "CLEAN",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        544,
+        0
+      ],
+      "id": "8fcd27ec-11c3-40fd-8f93-e29bc791454d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.download_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Bridge-Token",
+              "value": "YOUR_BRIDGE_TOKEN"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        816,
+        128
+      ],
+      "id": "0ed04960-362d-4638-a708-41f7d6065435",
+      "name": "Download Quarantine Report"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "718ad5c4-09a0-4fee-bdef-c3f67e620489",
+              "name": "alert_subject",
+              "value": "=[OMNI_Audit ALERT] {{ $('If').item.json.status }} — {{ $('If').item.json.input_file }}",
+              "type": "string"
+            },
+            {
+              "id": "1fad08cb-c431-470d-9ee3-d6b4cff8896f",
+              "name": "status",
+              "value": "={{ $('If').item.json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "68b27ffc-84d8-441a-8c70-2889f6d3057f",
+              "name": "quarantine_rate",
+              "value": "={{ $('If').item.json.metrics.rows ? (($('If').item.json.metrics.quarantined / $('If').item.json.metrics.rows) * 100).toFixed(2) + '%' : 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "5e26fa8e-0620-4da1-8b51-ef886a1b7088",
+              "name": "summary_body",
+              "value": "=OMNI_Audit flagged {{ $('If').item.json.input_file }} ({{ $('If').item.json.status }}). Rows: {{ $('If').item.json.metrics.rows }} | Verified: {{ $('If').item.json.metrics.verified }} | Quarantined: {{ $('If').item.json.metrics.quarantined }} | Runtime: {{ $('If').item.json.duration_sec }}s | Report: {{ $('If').item.json.output_file }}",
+              "type": "string"
+            },
+            {
+              "id": "91ff084f-0573-46c2-8d5e-0d3d5698bdde",
+              "name": "output_file",
+              "value": "={{ $('If').item.json.output_file }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        128
+      ],
+      "id": "80df91ef-e6cf-4ab0-9d2e-86f65c538c72",
+      "name": "Build Quarantine Alert"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "96e25f13-b970-4200-b954-d7cad292629c",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "7aaa8f7d-d3a0-4cd7-9643-11dcf8428c57",
+              "name": "input_file",
+              "value": "={{ $json.input_file }}",
+              "type": "string"
+            },
+            {
+              "id": "b7cfd622-f5c9-490f-ab00-ee57ff2c8a8e",
+              "name": "rows_verified",
+              "value": "={{ $json.metrics.verified }}",
+              "type": "string"
+            },
+            {
+              "id": "e84c8c38-1472-472e-8987-682ec0d2396f",
+              "name": "output_file",
+              "value": "={{ $json.output_file }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        -112
+      ],
+      "id": "5ab84125-61a7-4716-ae5b-73ce9612df93",
+      "name": "Format Clean Log"
+    },
+    {
+      "parameters": {
+        "fromEmail": "finance-alerts@example.com",
+        "toEmail": "finance-alerts@example.com",
+        "subject": "={{ $json.alert_subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.summary_body }} ",
+        "options": {
+          "appendAttribution": false,
+          "attachments": "data"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1280,
+        0
+      ],
+      "id": "2d981fcd-7349-4c61-b992-cb78264d6d80",
+      "name": "Send email",
+      "webhookId": "d8876b00-eac7-4269-bb7f-5b5853134d3f",
+      "credentials": {
+        "smtp": {
+          "id": "KsBjo1LO5tOWDEVD",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Format Clean Log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Quarantine Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Quarantine Report": {
+      "main": [
+        [
+          {
+            "node": "Build Quarantine Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Quarantine Alert": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4f3bf8b5-dd9d-48c0-b51c-9e9464dc93da",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a2649042c6f58db9122f5dfc93cdc044cefc48febb82432ee46ad4e039f6e1e5"
+  },
+  "id": "wtq4gVIA0Z9amlEw",
+  "tags": []
+}
